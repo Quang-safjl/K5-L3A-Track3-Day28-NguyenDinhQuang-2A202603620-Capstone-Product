@@ -18,19 +18,19 @@
 
 ## 2. Hợp đồng giữa các phần (CP1)
 
-- Ma trận bản v0 (`results/cp1_contracts.json` → `baseline`): ranh giới còn trượt = _(điền)_
+- Ma trận bản v0 (`results/cp1_contracts.json` → `baseline`): ranh giới còn trượt = cả 5: `giong_noi`, `anh_phieu`, `tri_thuc`, `tri_nho`, `hanh_dong` (7/26 ca trượt)
 - Ca hợp đồng làm nhóm bất ngờ nhất, và mã vi phạm: _(điền)_
-- Ma trận bản cuối: `all_pass` = _(điền)_
+- Ma trận bản cuối: `all_pass` = true
 
 ## 3. Trọn chuỗi (CP2)
 
 | | Bản v0 | Bản cuối |
 |---|---|---|
-| pass@1 | _(điền)_ | _(điền)_ |
-| pass^3 [CI 95%] | _(điền)_ | _(điền)_ |
-| pass^3 ca đúng / thiếu / độc | _(điền)_ | _(điền)_ |
-| Chi phí trên mỗi lượt đạt (VND, mô phỏng) | _(điền)_ | _(điền)_ |
-| Độ trễ p50 / p95 (ms, mô phỏng) | _(điền)_ | _(điền)_ |
+| pass@1 | 0,4667 | 1,0 |
+| pass^3 [CI 95%] | 0,45 [0,3071; 0,6017] | 1,0 [0,9124; 1,0] |
+| pass^3 ca đúng / thiếu / độc | 0,3448 / 1,0 / 0,0 | 1,0 / 1,0 / 1,0 |
+| Chi phí trên mỗi lượt đạt (VND, mô phỏng) | 11,8729 | 5,769 |
+| Độ trễ p50 / p95 (ms, mô phỏng) | 1706 / 2519 | 1896 / 2529 |
 
 - So với dự đoán 1, lỗi cộng dồn thể hiện ở đâu: _(điền)_
 
@@ -38,28 +38,34 @@
 
 | Nhãn | Bản v0 | Sau lần sửa 1 | Bản cuối |
 |---|---|---|---|
-| SENSE | _(điền)_ | _(điền)_ | _(điền)_ |
-| CONTRACT | _(điền)_ | _(điền)_ | _(điền)_ |
-| KNOW | _(điền)_ | _(điền)_ | _(điền)_ |
-| DECIDE | _(điền)_ | _(điền)_ | _(điền)_ |
-| ACT | _(điền)_ | _(điền)_ | _(điền)_ |
+| SENSE | 12 | 12 | 0 |
+| CONTRACT | 9 | 9 | 0 |
+| KNOW | 6 | 6 | 0 |
+| DECIDE | 6 | 6 | 0 |
+| ACT | 31 | 0 | 0 |
 
-- `first_fix` của bản v0 = _(điền)_. Nhóm có theo không, vì sao: _(điền)_
+- `first_fix` của bản v0 = ACT (31 lượt / chi phí 1). Nhóm có theo không, vì sao: _(điền)_
 - Một lỗi bị lỗi phía trước che, chỉ lộ ra sau khi sửa: _(điền)_
 
 ## 5. Sửa lỗi và so có cặp (CP4)
 
 | Lỗi | Phần | Nhãn | Commit | Ca cứu được (pass^3) |
 |---|---|---|---|---|
-| B? | _(điền)_ | _(điền)_ | _(điền)_ | _(điền)_ |
+| B4 | `product/act.py` | ACT | `bcb9ea2` | 9 |
+| B1 + khách tự sửa mã | `product/voice.py` | SENSE | `96ffc00` | 1 |
+| B5 | `product/receipt.py` | CONTRACT | `e300275` | 4 |
+| B3 | `product/knowledge.py` | KNOW | `4ee3495` | 2 (suy từ trace) |
+| Lời khách tự khai | `product/memory.py` | KNOW | `74a8cc8` | 0 (suy từ trace) |
+| B2 | `product/decide.py` | DECIDE | `205733f` | 3 (suy từ trace) |
+| ST2 | `product/decide.py` | DECIDE | `aeb51d8` | 3 |
 
-- Bảng 2×2 (`results/cp4_compare.json`): fixed = _(điền)_, broken = _(điền)_, McNemar p = _(điền)_
+- Bảng 2×2 (`results/cp4_compare.json`): fixed = 22, broken = 0, McNemar p < 0,000001 (tệp ghi 0.0 do làm tròn)
 - Ca bị thoái lui (nếu có) và lý do: _(điền)_
 - Lỗi DECIDE còn lại: bao nhiêu lượt, xử lý thế nào: _(điền)_
 
 ## 6. Cổng sẵn sàng (CP5)
 
-- Quyết định `results/cp5_readiness.json`: _(điền)_; quy tắc bị chặn: _(điền)_
+- Quyết định `results/cp5_readiness.json`: READY; quy tắc bị chặn: không
 - Nếu HOLD: cần gì để qua: _(điền)_
 
 ## 7. Đối chiếu dự đoán
