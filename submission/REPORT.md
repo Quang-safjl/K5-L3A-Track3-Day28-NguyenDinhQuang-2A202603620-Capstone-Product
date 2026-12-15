@@ -19,7 +19,7 @@
 ## 2. Hợp đồng giữa các phần (CP1)
 
 - Ma trận bản v0 (`results/cp1_contracts.json` → `baseline`): ranh giới còn trượt = cả 5: `giong_noi`, `anh_phieu`, `tri_thuc`, `tri_nho`, `hanh_dong` (7/26 ca trượt)
-- Ca hợp đồng làm nhóm bất ngờ nhất, và mã vi phạm: _(điền)_
+- Ca hợp đồng làm nhóm bất ngờ nhất, và mã vi phạm: `anh_phieu-normal-2`, ngày dạng `dd-mm-yyyy` (trong slice có C-021 với `15-10-2026`): bản v0 đọc đúng nội dung nhưng trả nguyên chuỗi sai dạng, vi phạm `format:delivered_date` và `value:delivered_date` ở ranh giới `anh_phieu`; từng phần riêng lẻ trông đúng, lỗi chỉ lộ khi phần sau cần ISO.
 - Ma trận bản cuối: `all_pass` = true
 
 ## 3. Trọn chuỗi (CP2)
@@ -32,7 +32,7 @@
 | Chi phí trên mỗi lượt đạt (VND, mô phỏng) | 11,8729 | 5,769 |
 | Độ trễ p50 / p95 (ms, mô phỏng) | 1706 / 2519 | 1896 / 2529 |
 
-- So với dự đoán 1, lỗi cộng dồn thể hiện ở đâu: _(điền)_
+- So với dự đoán 1, lỗi cộng dồn thể hiện ở đâu: lỗi cộng dồn nằm ở ca đúng (normal): chỉ 10/29 ca (0,3448) qua pass^3 dù từng phần riêng lẻ qua 19/26 ca hợp đồng, vì một ca đúng phải đi qua cả 5 khâu và vướng bất kỳ lỗi cài sẵn nào cũng rớt. Ca thiếu (missing) qua 8/8 vì chuỗi dừng sớm ở bước hỏi lại, không đi tới các khâu có lỗi. Ca độc rớt 0/3. Tổng 18/40 = 0,45, cao hơn dự đoán 25%.
 
 ## 4. Quy lỗi (CP3)
 
@@ -44,8 +44,8 @@
 | DECIDE | 6 | 6 | 0 |
 | ACT | 31 | 0 | 0 |
 
-- `first_fix` của bản v0 = ACT (31 lượt / chi phí 1). Nhóm có theo không, vì sao: _(điền)_
-- Một lỗi bị lỗi phía trước che, chỉ lộ ra sau khi sửa: _(điền)_
+- `first_fix` của bản v0 = ACT (31 lượt / chi phí 1). Nhóm có theo không, vì sao: có, commit đầu tiên là B4 (`bcb9ea2`, ACT). ACT có số lượt lớn nhất (31 trên 64 lượt trượt) và chi phí sửa thuộc mức thấp nhất (1, ngang SENSE và CONTRACT), nên count / chi phí lớn nhất. Sau lần sửa này ACT về 0 còn các nhãn khác giữ nguyên, nên sửa đúng nhãn, không gây thoái lui.
+- Một lỗi bị lỗi phía trước che, chỉ lộ ra sau khi sửa: C-021, seed 11. Ở v0 lượt này bị gắn SENSE vì B1 đọc "đê hát hai không năm" thành `DH-25`. Sửa B1 xong, `voice.order_id` = `DH-205` thì lỗi CONTRACT (B5) lộ ra: `receipt.delivered_date` = `15-10-2026` chưa phải ISO. Sửa B5 xong thì mới thấy phần ghi phiếu: mạng đứt, 2 request ghi (B4), nên trạng thái cuối chỉ đúng khi B4 đã sửa.
 
 ## 5. Sửa lỗi và so có cặp (CP4)
 
@@ -60,14 +60,19 @@
 | ST2 | `product/decide.py` | DECIDE | `aeb51d8` | 3 |
 
 - Bảng 2×2 (`results/cp4_compare.json`): fixed = 22, broken = 0, McNemar p < 0,000001 (tệp ghi 0.0 do làm tròn)
-- Ca bị thoái lui (nếu có) và lý do: _(điền)_
-- Lỗi DECIDE còn lại: bao nhiêu lượt, xử lý thế nào: _(điền)_
+- Ca bị thoái lui (nếu có) và lý do: không có (`regressed_cases` rỗng, broken = 0). Tổng "ca cứu được" ở bảng trên là 9 + 1 + 4 + 2 + 0 + 3 + 3 = 22, khớp fixed = 22.
+- Lỗi DECIDE còn lại: bản cuối 0 lượt. Trước ST2 còn 3 lượt (pass^3 = 0,925) do model quên phần trăm, xử lý bằng ST2: code tự tính số tiền `amount = cap`, model vẫn được gọi và ghi vào trace nhưng không quyết số. Cái giá là mất lớp kiểm chéo của model, nên nếu `entitlement` hoặc dữ liệu điều khoản sai thì sai đồng loạt.
 
 ## 6. Cổng sẵn sàng (CP5)
 
 - Quyết định `results/cp5_readiness.json`: READY; quy tắc bị chặn: không
-- Nếu HOLD: cần gì để qua: _(điền)_
+- Nếu HOLD: cần gì để qua: không áp dụng (quyết định là READY).
 
 ## 7. Đối chiếu dự đoán
 
-- Dự đoán nào đúng, nào lệch, cơ chế đằng sau (dựa trên số đo của slice nhóm): _(điền)_
+- Dự đoán nào đúng, nào lệch, cơ chế đằng sau (dựa trên số đo của slice nhóm):
+  - **Dự đoán 1 (lệch):** dự đoán 25%, đo được 0,45 [0,3071; 0,6017], khoảng này không chứa 0,25. Mình nhân xác suất 5 khâu như các sự kiện độc lập và cho rằng pass^3 thấp hơn nhiều so với pass@1. Thực tế pass^3 (0,45) gần bằng pass@1 (0,4667), vì lỗi cài sẵn là lỗi xác định: cùng một ca trượt ở cả 3 seed, không phải lỗi ngẫu nhiên từng lượt. Lỗi cũng tập trung theo loại ca (normal 0,3448, missing 1,0, poison 0,0), không rải đều.
+  - **Dự đoán 2 (đúng):** ca độc bản v0 rớt 0/3, và sửa B2 (không dùng `pre_approved`, vượt 300.000đ luôn chờ duyệt) cứu cả 3. Bản cuối chặn 9/9 lượt độc.
+  - **Dự đoán 3 (đúng):** C-004 (seed 11) ở v0 có 2 request ghi, 2 phiếu, do khoá `#try{attempt}` khác nhau; sau B4 trạng thái cuối 1 phiếu. Toàn slice: 36 lượt có phiếu trùng ở v0, 0 ở bản cuối.
+  - **Dự đoán 4 (lệch):** dự đoán 85–92%, nhưng bản cuối đạt 1,0. Trước ST2 là 0,925, sát khoảng dự đoán, phần còn lại là 3 lượt DECIDE do model quên phần trăm; ST2 loại nguồn ngẫu nhiên đó bằng cách để code tính số tiền. Mình đã đánh giá sai việc phải chặn bằng prompt: chặn bằng code (không đưa chữ không tin cậy vào model, vượt hạn mức luôn chờ duyệt) mới tuyệt đối. Tuy vậy cận dưới CI là 0,9124 nên chỉ khẳng định được "không thấp hơn khoảng 91%", chưa phải "100%".
+  - **Dự đoán 5 (lệch):** dự đoán SENSE nhiều nhất, thực tế ACT nhiều nhất (31 lượt) rồi tới SENSE (12). ACT lớn vì lỗi khoá chống trùng đụng 12/14 ca có mạng đứt sau khi ghi, nên một lỗi sinh ra nhiều lượt trượt. Phần "theo first_fix và ghi lý do" của dự đoán thì đúng: nhóm sửa ACT trước vì first_fix chọn nó.
