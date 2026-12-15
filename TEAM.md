@@ -1,11 +1,11 @@
 # Thành viên và phân công · Day 28 Track 3
 
-- Tên nhóm:
-- Mã nhóm (ghi giống hệt trong `TEAM.txt`):
+- Tên nhóm: Nguyễn Đình Quang (làm cá nhân)
+- Mã nhóm (ghi giống hệt trong `TEAM.txt`): QUANG-3620
 
 | Họ và tên | MSHV | Vai | Phần việc |
 | --- | --- | --- | --- |
-| | | | |
+| Nguyễn Đình Quang | 2202603620 | P1–P5 | Toàn bộ |
 
 | Mã | Vai | Dẫn chặng | Việc chính |
 | --- | --- | --- | --- |
